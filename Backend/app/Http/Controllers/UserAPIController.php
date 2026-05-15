@@ -54,8 +54,10 @@ class UserAPIController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(UserAPI $userAPI)
+    public function destroy($id)
     {
-        //
+        
+        $test = Task::Where('id', $id)->delete();
+        return "Haa9";
     }
 }

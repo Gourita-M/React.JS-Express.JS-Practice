@@ -11,3 +11,5 @@ Route::get('/user', function (Request $request) {
 route::get('tasks', [UserAPIController::class, 'index']);
 
 route::post('tasks', [UserAPIController::class, 'store']);
+
+route::delete('tasks/{id}', [UserAPIController::class, 'destroy']);

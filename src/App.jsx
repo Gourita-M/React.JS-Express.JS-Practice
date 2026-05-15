@@ -1,91 +1,60 @@
-import './index.css';
 import { useState } from 'react'
 import { useEffect } from 'react'
 
 function App() {
-  const [task,setTask] = useState("");
-  const [send, setSend] = useState(false);
-  const [tasks,setTasks] = useState([]);
+    const [tasks, setTasks] = useState([])
+    const [task, setTask] = useState("")
 
-  useEffect(() => {
-      console.log('hey');
+    useEffect(()=>{
+        fetch('http://127.0.0.1:8000/api/tasks')
+        .then(res => res.json())
+        .then(data => setTasks(data))
+    }, [])
 
-      fetch('http://127.0.0.1:8000/api/tasks')
-            .then(response => response.json())
-            .then(data => { setTasks(data)})
-  }, [])
-
-  const addTask = () => {
-            fetch('http://127.0.0.1:8000/api/tasks', {
-              method: 'POST',
-              headers: {
+    const addTask = () => {
+        fetch('http://127.0.0.1:8000/api/tasks', {
+            method: 'POST',
+            headers: {
                 'Content-Type': 'application/json'
-              },
-              body: JSON.stringify({
-                title: task,
-                completed: false
-              })
+            },
+            body: JSON.stringify({
+                title : task,
+                completed : false
             })
-            .then(res => res.json())
-            .then(newTask => {
-              setTasks([...tasks, newTask]);
-              setTask(""); // clear input
-            })
-            .catch(err => console.log(err));
+        })
+        .then(() => {
+        fetch('http://127.0.0.1:8000/api/tasks')
+        .then(res => res.json())
+        .then(data => setTasks(data))
+        })
 
-    };
+        setTask("")
+    }
 
-  return (
-    <div className="app">
+    const deleteTask = (id) => {
+        fetch(`http://127.0.0.1:8000/api/tasks/${id}`, {
+            method: 'DELETE'
+        })
+        .then(() => {
+            setTasks(prev => prev.filter(task => task.id !== id))
+        })
+    }
 
-      {/* Header */}
-      <header className="header">
-        <h1>Task Tracker</h1>
-      </header>
-
-      {/* Task Input */}
-      <section className="task-form">
-        <input
-          type="text"
-          value={task}
-          placeholder="Enter a task..."
-          onChange={(e) => setTask(e.target.value)}
-        />
-        <button onClick={addTask}>Add</button>
-      </section>
-      
-      {/* Filter Buttons */}
-      <section className="filters">
-        <button>All</button>
-        <button>Active</button>
-        <button>Completed</button>
-      </section>
-
-      {/* Task List */}
-      <section className="task-list">
-
-        {/* Single Task */}
-        {tasks.map(task => (
-          <div className="task-item" key={task.id}>
-
-          <div className="task-left">
-            <input type="checkbox" />
-
-            <span>{task.title}</span>
-          </div>
-
-          <div className="task-actions">
-            <button>Edit</button>
-            <button>Delete</button>
-          </div>
-
+    return (
+        <div>
+            <h1>Hey</h1>
+            <input value={task} type="text" onChange={(e)=>{setTask(e.target.value)}}/>
+            <button disabled={task.length === 0} onClick={()=>{addTask()}}>Add</button>
+            <ul>
+                {tasks.map((task) =>
+                   <li key={task.id}>{task.title}
+                        <button onClick={() => {deleteTask(task.id)}}>Delete</button>
+                   </li>
+                )}
+                
+            </ul>
         </div>
-
-        ))}
-      </section>
-
-    </div>
-  );
+    )
 }
 
-export default App;
+export default App
